@@ -1,6 +1,6 @@
 
 ### Table Of Contents
-1. [설치 전 준비사항](#1.-설치-전-준비사항)
+1. [설치 전 준비사항](#1-설치-전-준비사항)
 2. [Keycloak 설정](#Keycloak-설정)
 3. [Rancher 설정](#Rancher-설정)
 4. [Jenkins 설정](#Jenkins-설정)
