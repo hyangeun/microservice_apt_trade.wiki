@@ -3,7 +3,7 @@
 2. [PaaSXpert Theme Docker Build](#2-PaaSXpert-Theme-Docker-Build)  
    2.1. [Custom Theme 생성](#21-Custom-Theme-생성)  
    2.2. [PaaSXpert Theme](#22-PaaSXpert-Theme)  
-3. [Keycloak 설치 with Helm](#3-Keycloak-설치-with-Helm)
+3. [Keycloak 설치 with Helm](#3-Keycloak-설치-with-Helm)   
    3.1. [Keycloak 배포](#31-keycloak-배포)
 
 ### 1. 설치 전 준비사항
