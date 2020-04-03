@@ -3,8 +3,8 @@
 2. [PaaSXpert Theme Docker Build](#2-PaaSXpert-Theme-Docker-Build)  
    2.1. [Custom Theme 생성](#21-Custom-Theme-생성)  
    2.2. [PaaSXpert Theme](#22-PaaSXpert-Theme)  
-   2.3. [Keycloak 설치 with Helm](#Keycloak-설치-with-Helm)
-3. [Keycloak 이중화 배포](#)
+3. [Keycloak 설치 with Helm](#3-Keycloak-설치-with-Helm)
+   3.1. [Keycloak 배포](#31-keycloak-배포)
 
 ### 1. 설치 전 준비사항
 본 문서는 설치 이전에 Galera(MariaDB)가 설치 되어 있어야하며, keyclaok 데이터가 저장 될 database가 준비되어 있어야한다.
@@ -58,7 +58,8 @@ Content-Length: 29
 {"repositories":["paasxpert"]}
 ```
 
-#### 2.3. Keycloak 설치 with Helm
+### 3. Keycloak 설치 with Helm
+#### 3.1. Keycloak 배포
 values.yaml 생성
 ```
 keycloak:
@@ -86,17 +87,24 @@ keycloak:
     - name: theme
       emptyDir: {}
 ```
-Helm 배포
+Helm repo 등록
 ```
 $ helm repo add codecentric https://codecentric.github.io/helm-charts
+$ hlem search
+...
+NAME                	CHART VERSION	APP VERSION	DESCRIPTION
+codecentric/keycloak	7.0.0        	8.0.1      	Open Source Identity and Access Management For Modern App...
+```
+Helm 배포
+```
 $ helm install --name keycloak  -f values.yaml \
   --set keycloak.image.tag=8.0.1 \
   --set keycloak.replicas=2 \
   --set keycloak.service.type=NodePort \
   --set keycloak.service.nodePort=31379 \
   --set keycloak.service.port=8080 \
-  --set keycloak.username=admin username \
-  --set keycloak.password=admin password \
+  --set keycloak.username=admin \
+  --set keycloak.password=admin \
   --set keycloak.persistence.dbVendor=mariadb \
   --set keycloak.persistence.dbName=keycloak \
   --set keycloak.persistence.dbHost=10.43.24.124 \
@@ -105,6 +113,20 @@ $ helm install --name keycloak  -f values.yaml \
   --set keycloak.persistence.dbPassword=keycloak \
   codecentric/keycloak
 ```
-
-
-
+확인
+```
+$ kubectl get statefulset
+$ kubectl get pod -o wideas    
+...
+keycloak-0                              1/1     Running   0          35d
+keycloak-1                              1/1     Running   0          35d
+```
+설치가 성공적으로 완료가 되면 접속합니다. 
+```
+$ kubectl get svc
+...
+NAME                                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                       AGE
+keycloak-headless                    ClusterIP   None            <none>        80/TCP,8443/TCP,7600/TCP      35d
+keycloak-http                        NodePort    10.43.83.127    <none>        80:32036/TCP,8443:31925/TCP   35d
+```
+http://{node ip}:32036
