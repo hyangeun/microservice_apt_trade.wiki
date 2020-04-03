@@ -2,12 +2,13 @@
 1. [설치 전 준비사항](#1-설치-전-준비사항)
 2. [PaaSXpert Theme Docker Build](#2-PaaSXpert-Theme-Docker-Build)  
    2.1. [Custom Theme 생성](#21-Custom-Theme-생성)  
-   2.2. [PaaSXpert Theme](#22-PaaSXpert-Theme)
+   2.2. [PaaSXpert Theme](#22-PaaSXpert-Theme)  
+   2.3. [Keycloak 설치 with Helm](#Keycloak-설치-with-Helm)
 3. [Keycloak 이중화 배포](#)
 
 ### 1. 설치 전 준비사항
-본 문서는 설치 이전에 Galera(MariaDB)가 설치 되어 있어야한다.
-
+본 문서는 설치 이전에 Galera(MariaDB)가 설치 되어 있어야하며, keyclaok 데이터가 저장 될 database가 준비되어 있어야한다.
+Keycloak은 Helm을 통해 설치한다.
 
 ### 2. PaaSXpert Theme Docker Build
 
@@ -30,5 +31,80 @@ $ touch paasxpert/login/theme.properties
 ```
 $ git clone https://github.com/hyangeun/paasxpert-keycloak-theme.git
 ```
+
+Docker Build
+```
+$ vi Dockerfile
+
+FROM busybox
+COPY paasxpert /paasxpert
+```
+도커 빌드 후 레지스트리에 push한다.
+```
+$ docker build -t {registry ip}:{port}/paasxpert:v0.1 .
+$ docker images
+$ docker push {registry ip}:{port}/paasxpert:v0.1
+```
+레지스트리에 push 되었는지 확인
+```
+$ curl -i -u {username}:{password} https://{registry ip}:{port}/v2/_catalog 
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Docker-Distribution-Api-Version: registry/2.0
+X-Content-Type-Options: nosniff
+Date: Mon, 24 Feb 2020 08:36:26 GMT
+Content-Length: 29
+
+{"repositories":["paasxpert"]}
+```
+
+#### 2.3. Keycloak 설치 with Helm
+values.yaml 생성
+```
+keycloak:
+  ## Additional init containers, e. g. for providing custom themes
+  extraInitContainers: |
+    - name: theme-provider
+      image: {registry ip}:{port}/paasxpert:v0.1
+      imagePullPolicy: IfNotPresent
+      command:
+        - sh
+      args:
+        - -c
+        - |
+          echo "Copying theme..."
+          cp -R /paasxpert/* /theme
+      volumeMounts:
+        - name: theme
+          mountPath: /theme
+
+  extraVolumeMounts: |
+    - name: theme
+      mountPath: /opt/jboss/keycloak/themes/paasxpert
+
+  extraVolumes: |
+    - name: theme
+      emptyDir: {}
+```
+Helm 배포
+```
+$ helm repo add codecentric https://codecentric.github.io/helm-charts
+$ helm install --name keycloak  -f values.yaml \
+  --set keycloak.image.tag=8.0.1 \
+  --set keycloak.replicas=2 \
+  --set keycloak.service.type=NodePort \
+  --set keycloak.service.nodePort=31379 \
+  --set keycloak.service.port=8080 \
+  --set keycloak.username=admin username \
+  --set keycloak.password=admin password \
+  --set keycloak.persistence.dbVendor=mariadb \
+  --set keycloak.persistence.dbName=keycloak \
+  --set keycloak.persistence.dbHost=10.43.24.124 \
+  --set keycloak.persistence.dbPort=3306 \
+  --set keycloak.persistence.dbUser=keycloak \
+  --set keycloak.persistence.dbPassword=keycloak \
+  codecentric/keycloak
+```
+
 
 
