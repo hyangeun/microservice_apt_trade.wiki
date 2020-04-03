@@ -116,10 +116,11 @@ $ helm install --name keycloak  -f values.yaml \
 확인
 ```
 $ kubectl get statefulset
-$ kubectl get pod -o wideas    
+$ kubectl get pod -o wide    
 ...
-keycloak-0                              1/1     Running   0          35d
-keycloak-1                              1/1     Running   0          35d
+NAME                                    READY   STATUS    RESTARTS   AGE     IP            NODE    NOMINATED NODE   READINESS GATES
+paasxpert-k8s-portal-6c76d65867-28mkc   1/1     Running   0          15h     10.42.3.77    k8sw3   <none>           <none>
+paasxpert-test-6455fcdbc7-xsx5b         1/1     Running   0          2d23h   10.42.5.76    k8sw1   <none>           <none>
 ```
 설치가 성공적으로 완료가 되면 접속합니다. 
 ```
